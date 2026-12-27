@@ -28,6 +28,7 @@ data class Verse(
     val sanskrit: String,
     val banglaUccharon: String,
     val banglaArtho: String,
+    val englishArtho: String = "",
     val storyText: String,
     val contextText: String = "",
     val spiritualText: String = "",
@@ -37,6 +38,9 @@ data class Verse(
     val audioMale: String? = null,       // assets/audio/ er file name ba https link
     val audioFemale: String? = null
 )
+
+// Bangla artho na thakle English artho dekhabe
+val Verse.meaning: String get() = banglaArtho.ifBlank { englishArtho }
 
 @Entity
 data class Bookmark(@PrimaryKey val verseId: Long)
@@ -80,7 +84,7 @@ interface KsDao {
 
 @Database(
     entities = [TextEntity::class, Section::class, Verse::class, Bookmark::class],
-    version = 2, exportSchema = false
+    version = 3, exportSchema = false
 )
 abstract class KsDb : RoomDatabase() {
     abstract fun dao(): KsDao

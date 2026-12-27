@@ -41,6 +41,7 @@ import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import com.kathasutra.AppViewModel
 import com.kathasutra.data.Verse
+import com.kathasutra.data.meaning
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -151,7 +152,7 @@ fun HomeScreen(vm: AppViewModel, onStart: () -> Unit, onOpen: (Long) -> Unit) {
                     TicketDivider()
                     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 6.dp)) {
                         Text(
-                            v.banglaArtho, color = PaperInk.copy(alpha = 0.85f),
+                            v.meaning, color = PaperInk.copy(alpha = 0.85f),
                             fontSize = 15.sp, maxLines = 3, lineHeight = 22.sp
                         )
                         TextButton(onClick = { onOpen(v.id) }, modifier = Modifier.align(Alignment.End)) {
@@ -297,7 +298,7 @@ fun VersesScreen(vm: AppViewModel, sectionId: Long, onBack: () -> Unit, onOpen: 
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("শ্লোক ${v.number}", fontWeight = FontWeight.Bold, color = Gold)
-                            Text(v.banglaArtho, maxLines = 2, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+                            Text(v.meaning, maxLines = 2, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
                         }
                         Icon(Icons.Default.PlayCircle, null, tint = Gold, modifier = Modifier.size(38.dp))
                     }
@@ -406,8 +407,13 @@ private fun LayerPage(page: Int, v: Verse, scale: Float) {
                 Label("বাংলা উচ্চারণ")
                 Text(v.banglaUccharon, color = PaperInk, fontSize = (17 * scale).sp, lineHeight = (27 * scale).sp)
                 Spacer(Modifier.height(14.dp))
-                Label("সহজ বাংলা অর্থ")
-                Text(v.banglaArtho, color = PaperInk, fontSize = (17 * scale).sp, lineHeight = (27 * scale).sp)
+                if (v.banglaArtho.isNotBlank()) {
+                    Label("সহজ বাংলা অর্থ")
+                    Text(v.banglaArtho, color = PaperInk, fontSize = (17 * scale).sp, lineHeight = (27 * scale).sp)
+                } else {
+                    Label("অর্থ (ইংরেজি) · বাংলা অর্থ শীঘ্রই আসছে")
+                    Text(v.englishArtho, color = PaperInk, fontSize = (16 * scale).sp, lineHeight = (25 * scale).sp)
+                }
             }
             1 -> Body(v.contextText, scale)
             2 -> Body(v.spiritualText, scale)
@@ -470,6 +476,9 @@ fun PlayerBar(vm: AppViewModel, v: Verse, onPrev: () -> Unit, onNext: () -> Unit
     val onPlay: () -> Unit = {
         if (file != null) vm.audio.toggle()
         else if (ttsSpeaking) vm.speaker.stop()
+        else if (v.banglaArtho.isBlank() && v.storyText.isBlank()) {
+            Toast.makeText(ctx, "এই শ্লোকের বাংলা ব্যাখ্যা শীঘ্রই আসছে।", Toast.LENGTH_SHORT).show()
+        }
         else if (!vm.speaker.speak("${v.banglaArtho}। ${v.storyText}")) {
             Toast.makeText(
                 ctx, "ফোনে বাংলা TTS ভয়েস নেই। Settings → Text-to-speech থেকে বাংলা ইনস্টল করুন।",
@@ -550,7 +559,7 @@ fun BookmarksScreen(vm: AppViewModel, onOpen: (Long) -> Unit) {
                 PressCard(onClick = { onOpen(v.id) }, modifier = Modifier.appear(i).fillMaxWidth()) {
                     Column(Modifier.padding(14.dp)) {
                         Text("শ্লোক ${v.number}", fontWeight = FontWeight.Bold, color = Gold)
-                        Text(v.banglaArtho, maxLines = 2, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+                        Text(v.meaning, maxLines = 2, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
                     }
                 }
             }
