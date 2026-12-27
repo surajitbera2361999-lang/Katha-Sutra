@@ -34,7 +34,13 @@ object Seeder {
                     banglaUccharon = v.getString("uccharon"),
                     banglaArtho = v.getString("artho"),
                     storyText = v.getString("story"),
-                    audioFile = v.optString("audio").ifEmpty { null }
+                    contextText = v.optString("context"),
+                    spiritualText = v.optString("spiritual"),
+                    personalText = v.optString("personal"),
+                    familyText = v.optString("family"),
+                    professionalText = v.optString("professional"),
+                    audioMale = v.optString("audioMale").ifEmpty { null },
+                    audioFemale = v.optString("audioFemale").ifEmpty { null }
                 )
             )
         }

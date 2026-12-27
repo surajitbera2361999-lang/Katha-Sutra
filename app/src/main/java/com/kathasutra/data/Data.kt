@@ -29,8 +29,13 @@ data class Verse(
     val banglaUccharon: String,
     val banglaArtho: String,
     val storyText: String,
-    val audioFile: String? = null,       // pore real recording-er jonno
-    val storyAudioFile: String? = null
+    val contextText: String = "",
+    val spiritualText: String = "",
+    val personalText: String = "",
+    val familyText: String = "",
+    val professionalText: String = "",
+    val audioMale: String? = null,       // assets/audio/ er file name ba https link
+    val audioFemale: String? = null
 )
 
 @Entity
@@ -42,6 +47,11 @@ interface KsDao {
     @Insert suspend fun insertText(t: TextEntity): Long
     @Insert suspend fun insertSection(s: Section): Long
     @Insert suspend fun insertVerses(v: List<Verse>)
+
+    @Query("SELECT COUNT(*) FROM Verse") suspend fun verseCount(): Int
+
+    @Query("SELECT * FROM Verse ORDER BY id LIMIT 1 OFFSET :i")
+    suspend fun verseByIndex(i: Int): Verse?
 
     @Query("SELECT * FROM Section WHERE textId = :textId ORDER BY number")
     fun sections(textId: Long): Flow<List<Section>>
@@ -70,7 +80,7 @@ interface KsDao {
 
 @Database(
     entities = [TextEntity::class, Section::class, Verse::class, Bookmark::class],
-    version = 1, exportSchema = false
+    version = 2, exportSchema = false
 )
 abstract class KsDb : RoomDatabase() {
     abstract fun dao(): KsDao
